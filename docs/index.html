@@ -1,0 +1,2809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AuditTrail Sentinel — Interactive Compliance Sandbox</title>
+  <style>
+    :root {
+      --bg-canvas: #F4F5F7;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #FAFBFC;
+      --bg-hover: #EBECF0;
+      --border: #DFE1E6;
+      --border-strong: #C1C7D0;
+      --text-primary: #172B4D;
+      --text-secondary: #42526E;
+      --text-muted: #6B778C;
+      --brand-blue: #0052CC;
+      --brand-blue-hover: #0065FF;
+      --brand-blue-dark: #0747A6;
+      --brand-blue-subtle: #DEEBFF;
+      --pass-bg: #E3FCEF;
+      --pass-text: #006644;
+      --pass-border: #ABF5D1;
+      --warn-bg: #FFFAE6;
+      --warn-text: #974F0C;
+      --warn-border: #FFE380;
+      --fail-bg: #FFEBE6;
+      --fail-text: #BF2600;
+      --fail-border: #FFBDAD;
+      --purple-bg: #EAE6FF;
+      --purple-text: #403294;
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 10px;
+      --shadow-sm: 0 1px 2px rgba(9, 30, 66, 0.08);
+      --shadow-md: 0 4px 12px rgba(9, 30, 66, 0.08);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text-primary);
+      background: var(--bg-canvas);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Navigation Bar */
+    .topbar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #0052CC 0%, #2684FF 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0, 82, 204, 0.28);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .fw-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .fw-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .fw-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+
+    .fw-toggle.active {
+      background: var(--brand-blue-subtle);
+      color: var(--brand-blue-dark);
+      border-color: #B3D4FF;
+    }
+
+    .fw-toggle:hover:not(.active) {
+      background: var(--bg-hover);
+    }
+
+    .gh-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .gh-link:hover {
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px 24px 40px;
+    }
+
+    /* Preset Strip */
+    .presets-bar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .presets-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .presets-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .preset-btn {
+      text-align: left;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-family: inherit;
+    }
+
+    .preset-btn:hover {
+      background: var(--bg-surface);
+      border-color: #4C9AFF;
+      box-shadow: 0 2px 6px rgba(0, 82, 204, 0.1);
+    }
+
+    .preset-btn.active {
+      background: #F0F6FF;
+      border-color: var(--brand-blue);
+      box-shadow: 0 0 0 1px var(--brand-blue);
+    }
+
+    .preset-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .preset-key {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--brand-blue);
+    }
+
+    .preset-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .preset-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Lozenges */
+    .lozenge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 7px;
+      border-radius: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+
+    .lozenge-pass { background: var(--pass-bg); color: var(--pass-text); border: 1px solid var(--pass-border); }
+    .lozenge-warn { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
+    .lozenge-fail { background: var(--fail-bg); color: var(--fail-text); border: 1px solid var(--fail-border); }
+    .lozenge-info { background: var(--brand-blue-subtle); color: var(--brand-blue-dark); border: 1px solid #B3D4FF; }
+    .lozenge-neutral { background: #EBECF0; color: var(--text-secondary); border: 1px solid var(--border); }
+    .lozenge-purple { background: var(--purple-bg); color: var(--purple-text); border: 1px solid #C0B6F2; }
+
+    /* Two-column Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 390px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 0;
+    }
+
+    .card-body {
+      padding: 16px 18px;
+    }
+
+    /* Form Controls */
+    .form-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin: 14px 0 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .form-section-title:first-child {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: none;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field {
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .field-hint {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--text-primary);
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border);
+      border-radius: 4px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      outline: none;
+      background: var(--bg-surface);
+      border-color: var(--brand-blue);
+    }
+
+    .field input.mono {
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    details.metadata-details {
+      margin-top: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    details.metadata-details summary {
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--brand-blue);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    details.metadata-details summary::-webkit-details-marker { display: none; }
+    details.metadata-details[open] summary { margin-bottom: 10px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--brand-blue);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover { background: var(--brand-blue-hover); }
+
+    .btn-secondary {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    /* Tabs */
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-subtle);
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      padding: 13px 14px;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tab-btn:hover { color: var(--brand-blue); }
+
+    .tab-btn.active {
+      color: var(--brand-blue);
+      border-bottom-color: var(--brand-blue);
+    }
+
+    .tab-panel { display: none; padding: 20px; }
+    .tab-panel.active { display: block; }
+
+    /* Jira Panel Hero */
+    .score-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 16px 18px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .score-hero-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .gauge-wrap {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      flex-shrink: 0;
+    }
+
+    .gauge-svg {
+      width: 96px;
+      height: 96px;
+      transform: rotate(-90deg);
+    }
+
+    .gauge-bg {
+      fill: none;
+      stroke: #DFE1E6;
+      stroke-width: 8;
+    }
+
+    .gauge-fg {
+      fill: none;
+      stroke-width: 8;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.35s ease, stroke 0.25s ease;
+    }
+
+    .gauge-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gauge-num {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--text-primary);
+    }
+
+    .gauge-max {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .hero-meta-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .issue-key-badge {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--brand-blue);
+    }
+
+    .hero-summary {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .hero-subline {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* SoD Matrix Strip */
+    .sod-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .actor-card {
+      padding: 10px 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    .actor-card.conflict {
+      background: #FFF5F3;
+      border-color: var(--fail-border);
+    }
+
+    .actor-role {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .actor-val {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .actor-val.missing {
+      color: var(--fail-text);
+      font-style: italic;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 18px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      text-align: left;
+      padding: 9px 12px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      color: var(--text-primary);
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    code.inline {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: #F4F5F7;
+      padding: 1px 5px;
+      border-radius: 3px;
+      color: #172B4D;
+    }
+
+    .fw-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .fw-chip {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      background: #F4F5F7;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 1px 5px;
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+
+    /* Remediation Checklist */
+    .checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+    }
+
+    .check-step {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--brand-blue-subtle);
+      color: var(--brand-blue-dark);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .check-body { flex: 1; }
+    .check-meta { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; flex-wrap: wrap; }
+    .check-action { font-size: 13px; color: var(--text-primary); }
+
+    .empty-pass {
+      padding: 16px;
+      border-radius: 6px;
+      background: var(--pass-bg);
+      border: 1px solid var(--pass-border);
+      color: var(--pass-text);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Evidence Pack Tab */
+    .digest-banner {
+      background: #091E42;
+      color: #FFFFFF;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .digest-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .digest-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #85B8FF;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .digest-hash {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: #57D9A3;
+      word-break: break-all;
+      background: rgba(255, 255, 255, 0.07);
+      padding: 8px 10px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .subtabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .seg-control {
+      display: inline-flex;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--bg-surface);
+      color: var(--brand-blue);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Confluence Rendered Preview */
+    .conf-page {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 22px 24px;
+      background: #FFFFFF;
+    }
+
+    .conf-page-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 0 0 6px;
+    }
+
+    .conf-breadcrumb {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .conf-info-macro {
+      background: #DEEBFF;
+      border-left: 4px solid #0052CC;
+      border-radius: 4px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      font-size: 13px;
+    }
+
+    .conf-info-macro p { margin: 4px 0; }
+
+    .conf-page h3 {
+      font-size: 15px;
+      margin: 18px 0 8px;
+      color: var(--text-primary);
+    }
+
+    .code-block {
+      background: #172B4D;
+      color: #F4F5F7;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.55;
+      padding: 14px 16px;
+      border-radius: 6px;
+      overflow-x: auto;
+      white-space: pre;
+      max-height: 460px;
+      overflow-y: auto;
+      margin: 0;
+    }
+
+    .verify-banner {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .verify-banner.show { display: block; }
+    .verify-banner.ok { background: var(--pass-bg); color: var(--pass-text); border: 1px solid var(--pass-border); }
+    .verify-banner.bad { background: var(--fail-bg); color: var(--fail-text); border: 1px solid var(--fail-border); }
+
+    /* Rovo & MCP Playground */
+    .playground-group {
+      margin-bottom: 16px;
+    }
+
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .tool-btn {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .tool-btn:hover {
+      background: var(--bg-surface);
+      border-color: #4C9AFF;
+      box-shadow: 0 2px 6px rgba(0, 82, 204, 0.08);
+    }
+
+    .tool-btn.active {
+      background: #F0F6FF;
+      border-color: var(--brand-blue);
+      box-shadow: 0 0 0 1px var(--brand-blue);
+    }
+
+    .tool-name {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--brand-blue-dark);
+      margin-bottom: 3px;
+    }
+
+    .tool-desc {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .rovo-reply {
+      background: #F4F5F7;
+      border: 1px solid var(--border);
+      border-left: 4px solid #6554C0;
+      border-radius: 6px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+
+    .rovo-reply-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #403294;
+    }
+
+    .console-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    /* Footer */
+    .footer {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 18px 24px 32px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .footer a {
+      color: var(--brand-blue);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .footer a:hover { text-decoration: underline; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #172B4D;
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 1040px) {
+      .workspace { grid-template-columns: 1fr; }
+      .presets-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .sod-strip { grid-template-columns: 1fr 1fr; }
+      .form-grid-2 { grid-template-columns: 1fr; }
+      .topbar-inner, .container { padding-left: 14px; padding-right: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="M9 12l2 2 4-4"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">AuditTrail Sentinel</div>
+          <div class="brand-sub">Atlassian Forge Compliance Gate, SoD Verifier &amp; SHA-256 Evidence Pack Sandbox</div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="fw-group" role="group" aria-label="Compliance frameworks">
+          <span class="fw-label">Frameworks</span>
+          <button type="button" class="fw-toggle active" data-fw="SOC-2">SOC-2</button>
+          <button type="button" class="fw-toggle active" data-fw="ISO-27001">ISO-27001</button>
+          <button type="button" class="fw-toggle active" data-fw="HIPAA">HIPAA</button>
+        </div>
+        <a class="gh-link" href="https://github.com/devbox-zero-ops/audittrail-sentinel" target="_blank" rel="noopener noreferrer">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a10.97 10.97 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.7 5.39-5.27 5.67.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
+          </svg>
+          GitHub Repo
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Preset Scenarios -->
+    <section class="presets-bar" aria-label="Preset scenarios">
+      <div class="presets-header">
+        <span class="section-eyebrow">One-Click Audit Scenarios</span>
+        <span class="field-hint">Select a preset or edit any field below — scoring, SoD checks, and SHA-256 digests recompute live in-browser.</span>
+      </div>
+      <div class="presets-grid">
+        <button type="button" class="preset-btn active" data-preset="INC-309">
+          <div class="preset-top">
+            <span class="preset-key">INC-309</span>
+            <span class="lozenge lozenge-fail">FAIL</span>
+          </div>
+          <div class="preset-title">Critical HIPAA Breach — SoD Violation</div>
+          <div class="preset-desc">Self-approval by reporter/assignee, 4h SLA exceeded, missing Confluence RCA.</div>
+        </button>
+
+        <button type="button" class="preset-btn" data-preset="CHG-204">
+          <div class="preset-top">
+            <span class="preset-key">CHG-204</span>
+            <span class="lozenge lozenge-pass">PASS</span>
+          </div>
+          <div class="preset-title">FinTech Prod Deploy — Compliant</div>
+          <div class="preset-desc">Strict 4-actor SoD separation, PR &amp; Confluence RCA linked, within SLA.</div>
+        </button>
+
+        <button type="button" class="preset-btn" data-preset="SEC-101">
+          <div class="preset-top">
+            <span class="preset-key">SEC-101</span>
+            <span class="lozenge lozenge-warn">WARN</span>
+          </div>
+          <div class="preset-title">Missing Confluence RCA</div>
+          <div class="preset-desc">Valid SoD &amp; GitHub PR attached, but Confluence postmortem link is missing.</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Main Two-Column Workspace -->
+    <div class="workspace">
+      <!-- Left Column: Editable Jira Issue Inputs -->
+      <aside class="card" aria-label="Jira Issue Simulator">
+        <div class="card-header">
+          <h2 class="card-title">Jira Issue Context</h2>
+          <span class="lozenge lozenge-info" id="form-severity-badge">CRITICAL</span>
+        </div>
+        <div class="card-body">
+          <div class="form-section-title">Issue Identity</div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="f-key">Issue Key</label>
+              <input id="f-key" class="mono" type="text" value="INC-309" />
+            </div>
+            <div class="field">
+              <label for="f-severity">Severity</label>
+              <select id="f-severity">
+                <option value="CRITICAL">CRITICAL (4h SLA)</option>
+                <option value="HIGH">HIGH (24h SLA)</option>
+                <option value="MEDIUM">MEDIUM (72h SLA)</option>
+                <option value="LOW">LOW (168h SLA)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="f-type">Issue Type</label>
+              <select id="f-type">
+                <option value="Incident">Incident</option>
+                <option value="Change Request">Change Request</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-elapsed">SLA Elapsed (hrs) <span class="field-hint" id="sla-target-hint">Target: 4h</span></label>
+              <input id="f-elapsed" type="number" step="0.5" min="0" value="5.5" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="f-summary">Summary</label>
+            <input id="f-summary" type="text" value="Unencrypted PHI export job triggered in prod-billing" />
+          </div>
+
+          <div class="form-section-title">
+            <span>Separation of Duties (SoD) Actors</span>
+            <span id="sod-mini-badge" class="lozenge lozenge-fail">CONFLICT</span>
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="f-reporter">Reporter</label>
+              <input id="f-reporter" class="mono" type="text" placeholder="e.g. alice.chen" />
+            </div>
+            <div class="field">
+              <label for="f-assignee">Assignee / Implementer</label>
+              <input id="f-assignee" class="mono" type="text" placeholder="e.g. dev.lin" />
+            </div>
+            <div class="field">
+              <label for="f-approver">Independent Approver</label>
+              <input id="f-approver" class="mono" type="text" placeholder="e.g. sec.morgan" />
+            </div>
+            <div class="field">
+              <label for="f-deployer">Deployer</label>
+              <input id="f-deployer" class="mono" type="text" placeholder="e.g. ci-release-bot" />
+            </div>
+          </div>
+
+          <div class="form-section-title">Linked Evidence</div>
+          <div class="field">
+            <label for="f-pr">Linked PR / CI Artifact URL</label>
+            <input id="f-pr" class="mono" type="text" placeholder="https://github.com/org/repo/pull/412" />
+          </div>
+          <div class="field">
+            <label for="f-rca">Confluence RCA / Audit Page URL</label>
+            <input id="f-rca" class="mono" type="text" placeholder="https://acme.atlassian.net/wiki/spaces/COMP/pages/..." />
+          </div>
+
+          <details class="metadata-details">
+            <summary>
+              <span>Mandatory Audit Fields (MANDATORY_FIELDS_05)</span>
+              <span class="field-hint">Toggle / Edit</span>
+            </summary>
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="f-env">Environment</label>
+                <input id="f-env" type="text" placeholder="prod-us-east-1" />
+              </div>
+              <div class="field">
+                <label for="f-risk">Risk Level</label>
+                <input id="f-risk" type="text" placeholder="High / Critical" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="f-rollback">Rollback / Recovery Plan</label>
+              <input id="f-rollback" type="text" placeholder="Revert container digest + revoke export token" />
+            </div>
+            <div class="field">
+              <label for="f-rootcause">Root Cause Summary (Incidents)</label>
+              <input id="f-rootcause" type="text" placeholder="Missing KMS encryption flag in batch worker" />
+            </div>
+            <div class="field">
+              <label for="f-systems">Affected Systems (comma-separated)</label>
+              <input id="f-systems" type="text" placeholder="billing-exporter, phi-storage" />
+            </div>
+          </details>
+        </div>
+      </aside>
+
+      <!-- Right Column: Forge App Preview Tabs -->
+      <section class="card" aria-label="AuditTrail Sentinel Output">
+        <div class="tabs-bar" role="tablist">
+          <button type="button" class="tab-btn active" role="tab" data-tab="panel">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>
+            Jira Issue Panel
+          </button>
+          <button type="button" class="tab-btn" role="tab" data-tab="evidence">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Confluence Evidence Pack
+          </button>
+          <button type="button" class="tab-btn" role="tab" data-tab="playground">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            Rovo Agent &amp; MCP Playground
+          </button>
+        </div>
+
+        <!-- TAB 1: Jira Issue Panel Preview -->
+        <div class="tab-panel active" id="tab-panel" role="tabpanel">
+          <div class="score-hero">
+            <div class="score-hero-left">
+              <div class="gauge-wrap">
+                <svg class="gauge-svg" viewBox="0 0 100 100">
+                  <circle class="gauge-bg" cx="50" cy="50" r="42"></circle>
+                  <circle class="gauge-fg" id="gauge-arc" cx="50" cy="50" r="42" stroke-dasharray="263.89" stroke-dashoffset="263.89"></circle>
+                </svg>
+                <div class="gauge-center">
+                  <span class="gauge-num" id="score-num">0</span>
+                  <span class="gauge-max">/ 100</span>
+                </div>
+              </div>
+              <div>
+                <div class="hero-meta-title">
+                  <span class="issue-key-badge" id="hero-key">INC-309</span>
+                  <span class="lozenge lozenge-fail" id="hero-grade">FAIL</span>
+                  <span class="lozenge lozenge-neutral" id="hero-type">Incident</span>
+                  <span class="lozenge lozenge-info" id="hero-sev">CRITICAL</span>
+                </div>
+                <div class="hero-summary" id="hero-summary"></div>
+                <div class="hero-subline" id="hero-subline"></div>
+              </div>
+            </div>
+            <div>
+              <button type="button" class="btn btn-primary" id="btn-gen-pack-cta">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                Generate Confluence Audit Evidence Pack
+              </button>
+            </div>
+          </div>
+
+          <div class="section-eyebrow" style="margin-bottom: 8px;">Separation of Duties Matrix (reporter != approver != deployer, assignee != approver)</div>
+          <div class="sod-strip" id="sod-strip"></div>
+
+          <div class="section-eyebrow" style="margin-bottom: 8px;">Control Breakdown</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Control ID</th>
+                  <th>Framework Mapping</th>
+                  <th>Weight</th>
+                  <th>Score</th>
+                  <th>Status</th>
+                  <th>Detail</th>
+                </tr>
+              </thead>
+              <tbody id="controls-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="section-eyebrow" style="margin-bottom: 8px;">Remediation Checklist</div>
+          <div id="remediation-list"></div>
+        </div>
+
+        <!-- TAB 2: Confluence Audit Evidence Pack -->
+        <div class="tab-panel" id="tab-evidence" role="tabpanel">
+          <div class="digest-banner">
+            <div class="digest-top">
+              <span class="digest-label">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                Tamper-Evident SHA-256 Digest (Canonical JSON &middot; Schema v1.0.0)
+              </span>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-digest">Copy Digest</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-verify-digest">Verify Integrity</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-regen-pack">Regenerate Pack</button>
+              </div>
+            </div>
+            <div class="digest-hash" id="evidence-digest-value">Computing SHA-256...</div>
+            <div class="verify-banner" id="verify-banner"></div>
+          </div>
+
+          <div class="subtabs">
+            <div class="seg-control" role="tablist">
+              <button type="button" class="seg-btn active" data-evview="preview">Formatted Confluence Preview</button>
+              <button type="button" class="seg-btn" data-evview="xhtml">Confluence Storage Format (XHTML)</button>
+              <button type="button" class="seg-btn" data-evview="json">Canonical JSON Snapshot</button>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <label for="f-space" style="font-size:12px; color:var(--text-muted); font-weight:600;">Space:</label>
+              <input id="f-space" class="mono" type="text" value="COMP" style="width:76px; padding:4px 8px; border:1px solid var(--border); border-radius:4px; font-size:12px;" />
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-ev-code">Copy Active Output</button>
+            </div>
+          </div>
+
+          <div id="ev-view-preview"></div>
+          <pre class="code-block" id="ev-view-xhtml" style="display:none;"></pre>
+          <pre class="code-block" id="ev-view-json" style="display:none;"></pre>
+        </div>
+
+        <!-- TAB 3: Rovo Agent & MCP Tool Playground -->
+        <div class="tab-panel" id="tab-playground" role="tabpanel">
+          <div class="playground-group">
+            <div class="section-eyebrow">Rovo Agent Actions (AuditTrail Compliance Copilot)</div>
+            <div class="tool-grid">
+              <button type="button" class="tool-btn active" data-tool="scan_issue_compliance">
+                <div class="tool-name">scan_issue_compliance</div>
+                <div class="tool-desc">GET &middot; Evaluate issue against SOC-2, ISO-27001, and HIPAA controls.</div>
+              </button>
+              <button type="button" class="tool-btn" data-tool="verify_sod_approvals">
+                <div class="tool-name">verify_sod_approvals</div>
+                <div class="tool-desc">GET &middot; Verify reporter, assignee, approver, and deployer separation.</div>
+              </button>
+              <button type="button" class="tool-btn" data-tool="draft_audit_pack">
+                <div class="tool-name">draft_audit_pack</div>
+                <div class="tool-desc">CREATE &middot; Draft Confluence Storage XHTML pack with SHA-256 digest.</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="playground-group">
+            <div class="section-eyebrow">Rovo MCP Server Tools (JSON-RPC 2.0 &middot; IDE &amp; CI/CD Gate)</div>
+            <div class="tool-grid">
+              <button type="button" class="tool-btn" data-tool="get_compliance_score">
+                <div class="tool-name">get_compliance_score</div>
+                <div class="tool-desc">MCP &middot; Return 0-100 score, grade, and findings for CI/CD policy gates.</div>
+              </button>
+              <button type="button" class="tool-btn" data-tool="generate_evidence_digest">
+                <div class="tool-name">generate_evidence_digest</div>
+                <div class="tool-desc">MCP &middot; Compute canonical JSON snapshot and SHA-256 cryptographic digest.</div>
+              </button>
+              <button type="button" class="tool-btn" data-tool="list_non_compliant_issues">
+                <div class="tool-name">list_non_compliant_issues</div>
+                <div class="tool-desc">MCP &middot; Scan all 3 sandbox issues and list WARN/FAIL compliance blockers.</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="rovo-reply" id="rovo-summary-box">
+            <div class="rovo-reply-head">
+              <span id="rovo-reply-title">AuditTrail Compliance Copilot</span>
+              <span class="lozenge lozenge-purple" id="rovo-protocol-badge">Rovo Action</span>
+            </div>
+            <div id="rovo-reply-text"></div>
+          </div>
+
+          <div class="console-header">
+            <span class="section-eyebrow" id="console-label">Structured Response Payload</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-playground">Copy JSON</button>
+          </div>
+          <pre class="code-block" id="playground-json"></pre>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div>
+      <strong>AuditTrail Sentinel</strong> &mdash; Deterministic SOC-2, ISO-27001 &amp; HIPAA Compliance Gate for Jira &amp; Confluence (Atlassian Forge).
+    </div>
+    <div>
+      <a href="https://github.com/devbox-zero-ops/audittrail-sentinel" target="_blank" rel="noopener noreferrer">github.com/devbox-zero-ops/audittrail-sentinel</a>
+      &nbsp;&middot;&nbsp; MIT License
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // 1. Core Compliance Engine (Exact mirror of src/core/complianceEngine.mjs)
+      // =========================================================================
+      const SUPPORTED_FRAMEWORKS = Object.freeze(['SOC-2', 'ISO-27001', 'HIPAA']);
+
+      const SLA_THRESHOLDS_HOURS = Object.freeze({
+        CRITICAL: 4,
+        HIGH: 24,
+        MEDIUM: 72,
+        LOW: 168,
+      });
+
+      const CONTROL_CATALOG = Object.freeze({
+        SOD_01: {
+          id: 'SOD_01',
+          name: 'Separation of Duties (SoD)',
+          weight: 30,
+          frameworks: {
+            'SOC-2': 'CC8.1 / CC6.1',
+            'ISO-27001': 'A.8.32 / A.5.3',
+            HIPAA: '\u00A7164.312(a)(1)',
+          },
+          description:
+            'Verifies independent approval and strict role separation across reporter, implementer, approver, and deployer.',
+        },
+        EVIDENCE_PR_02: {
+          id: 'EVIDENCE_PR_02',
+          name: 'Linked Change / PR Evidence',
+          weight: 20,
+          frameworks: {
+            'SOC-2': 'CC8.1',
+            'ISO-27001': 'A.8.32',
+            HIPAA: '\u00A7164.312(b)',
+          },
+          description:
+            'Verifies at least one traceable Pull Request, commit, or CI/CD artifact link documenting the code or config change.',
+        },
+        CONFLUENCE_RCA_03: {
+          id: 'CONFLUENCE_RCA_03',
+          name: 'Confluence RCA / Audit Record Link',
+          weight: 20,
+          frameworks: {
+            'SOC-2': 'CC7.2 / CC7.4',
+            'ISO-27001': 'A.5.24 / A.5.28',
+            HIPAA: '\u00A7164.308(a)(6)',
+          },
+          description:
+            'Verifies a linked Confluence Root Cause Analysis (RCA), postmortem, or compliance change record.',
+        },
+        SLA_04: {
+          id: 'SLA_04',
+          name: 'SLA Breach & Timeliness Check',
+          weight: 15,
+          frameworks: {
+            'SOC-2': 'CC7.3',
+            'ISO-27001': 'A.5.26',
+            HIPAA: '\u00A7164.308(a)(6)(ii)',
+          },
+          description:
+            'Verifies incident/change turnaround stays within severity-based SLA thresholds without unmitigated breaches.',
+        },
+        MANDATORY_FIELDS_05: {
+          id: 'MANDATORY_FIELDS_05',
+          name: 'Severity-Based Mandatory Audit Metadata',
+          weight: 15,
+          frameworks: {
+            'SOC-2': 'CC6.8 / CC8.1',
+            'ISO-27001': 'A.5.28 / A.8.32',
+            HIPAA: '\u00A7164.312(b)',
+          },
+          description:
+            'Verifies required risk, environment, rollback plan, and root-cause fields proportional to issue severity.',
+        },
+      });
+
+      const PR_EVIDENCE_PATTERNS = [
+        /github\.com\/.+\/(pull|commit|actions)/i,
+        /gitlab\.com\/.+\/(merge_requests|commit|pipelines)/i,
+        /bitbucket\.org\/.+\/(pull-requests|commits)/i,
+        /\b(pr|pull[-_\s]?request|merge[-_\s]?request|commit|build[-_\s]?artifact)\b/i,
+      ];
+
+      const CONFLUENCE_RCA_PATTERNS = [
+        /atlassian\.net\/wiki\//i,
+        /\/wiki\/spaces\//i,
+        /confluence/i,
+        /\b(rca|postmortem|post-mortem|root[-_\s]?cause|audit[-_\s]?evidence|change[-_\s]?record)\b/i,
+      ];
+
+      function extractActorId(actor) {
+        if (!actor) return null;
+        if (typeof actor === 'string') {
+          const trimmed = actor.trim();
+          return trimmed ? trimmed.toLowerCase() : null;
+        }
+        if (typeof actor === 'object') {
+          const raw = actor.accountId || actor.emailAddress || actor.email || actor.id || actor.name || actor.displayName;
+          if (typeof raw === 'string' && raw.trim()) return raw.trim().toLowerCase();
+        }
+        return null;
+      }
+
+      function normalizeSeverity(rawSeverity) {
+        const value = String(rawSeverity || 'MEDIUM').trim().toUpperCase();
+        if (['CRITICAL', 'HIGHEST', 'BLOCKER', 'SEV1', 'SEV-1', 'P0', 'P1'].includes(value)) return 'CRITICAL';
+        if (['HIGH', 'MAJOR', 'SEV2', 'SEV-2', 'P2'].includes(value)) return 'HIGH';
+        if (['LOW', 'LOWEST', 'MINOR', 'TRIVIAL', 'SEV4', 'SEV-4', 'P4'].includes(value)) return 'LOW';
+        return 'MEDIUM';
+      }
+
+      function normalizeFrameworks(frameworks) {
+        if (!frameworks) return [...SUPPORTED_FRAMEWORKS];
+        const list = Array.isArray(frameworks)
+          ? frameworks
+          : String(frameworks).split(',').map((s) => s.trim()).filter(Boolean);
+        const normalized = [];
+        for (const item of list) {
+          const upper = item.toUpperCase().replace(/\s+/g, '-');
+          if ((upper === 'SOC2' || upper === 'SOC-2') && !normalized.includes('SOC-2')) normalized.push('SOC-2');
+          else if ((upper === 'ISO27001' || upper === 'ISO-27001') && !normalized.includes('ISO-27001')) normalized.push('ISO-27001');
+          else if (upper === 'HIPAA' && !normalized.includes('HIPAA')) normalized.push('HIPAA');
+        }
+        return normalized.length > 0 ? normalized : [...SUPPORTED_FRAMEWORKS];
+      }
+
+      function verifySeparationOfDuties(issue = {}) {
+        const reporter = extractActorId(issue.reporter);
+        const assignee = extractActorId(issue.assignee);
+        const approver = extractActorId(issue.approver);
+        const deployer = extractActorId(issue.deployer);
+        const violations = [];
+
+        if (!approver) {
+          violations.push({
+            code: 'SOD_MISSING_APPROVER',
+            severity: 'CRITICAL',
+            message: 'No independent approver is recorded on this issue.',
+            remediation: 'Assign an independent approver (different from reporter, assignee, and deployer) and record approval.',
+          });
+        } else {
+          if (reporter && approver === reporter) {
+            violations.push({
+              code: 'SOD_APPROVER_IS_REPORTER',
+              severity: 'CRITICAL',
+              message: `Self-approval violation: approver (${approver}) is the same user as reporter.`,
+              remediation: 'Obtain approval from an independent peer or change manager who did not create the ticket.',
+            });
+          }
+          if (assignee && approver === assignee) {
+            violations.push({
+              code: 'SOD_APPROVER_IS_IMPLEMENTER',
+              severity: 'CRITICAL',
+              message: `Self-approval violation: approver (${approver}) is the same user as assignee/implementer.`,
+              remediation: 'Have an independent reviewer approve the change before production release.',
+            });
+          }
+          if (deployer && approver === deployer) {
+            violations.push({
+              code: 'SOD_APPROVER_IS_DEPLOYER',
+              severity: 'CRITICAL',
+              message: `SoD violation: approver (${approver}) also executed the production deployment.`,
+              remediation: 'Separate release approval from deployment execution via an independent operator or automated pipeline gate.',
+            });
+          }
+        }
+
+        if (reporter && deployer && reporter === deployer) {
+          violations.push({
+            code: 'SOD_REPORTER_IS_DEPLOYER',
+            severity: 'HIGH',
+            message: `Role overlap: reporter (${reporter}) is also recorded as deployer.`,
+            remediation: 'Delegate deployment execution to a separate release operator or CI/CD service account.',
+          });
+        }
+
+        const hasCritical = violations.some((v) => v.severity === 'CRITICAL');
+        return {
+          compliant: violations.length === 0,
+          hasCriticalViolation: hasCritical,
+          actors: { reporter, assignee, approver, deployer },
+          violations,
+        };
+      }
+
+      function formatFrameworkRefs(controlDef, frameworks) {
+        return frameworks
+          .filter((fw) => controlDef.frameworks[fw])
+          .map((fw) => `${fw} ${controlDef.frameworks[fw]}`);
+      }
+
+      function collectLinkStrings(items = []) {
+        const out = [];
+        for (const item of items) {
+          if (!item) continue;
+          if (typeof item === 'string') {
+            if (item.trim()) out.push(item.trim());
+          } else if (typeof item === 'object') {
+            const url = item.url || (item.object && item.object.url) || '';
+            const title = item.title || (item.object && item.object.title) || item.name || '';
+            const combined = `${title} ${url}`.trim();
+            if (combined) out.push(combined);
+          }
+        }
+        return out;
+      }
+
+      function evaluatePrEvidence(issue, frameworks) {
+        const def = CONTROL_CATALOG.EVIDENCE_PR_02;
+        const prCandidates = [
+          ...collectLinkStrings(issue.linkedPullRequests),
+          ...collectLinkStrings(issue.evidenceLinks),
+          ...collectLinkStrings(issue.remoteLinks),
+        ];
+        const matchedLinks = prCandidates.filter((entry) =>
+          PR_EVIDENCE_PATTERNS.some((pattern) => pattern.test(entry))
+        );
+        const explicitPrCount = Array.isArray(issue.linkedPullRequests)
+          ? issue.linkedPullRequests.filter((x) => (typeof x === 'string' ? x.trim().length > 0 : Boolean(x))).length
+          : 0;
+        const evidenceCount = Math.max(matchedLinks.length, explicitPrCount);
+
+        if (evidenceCount > 0) {
+          return {
+            control: {
+              id: def.id,
+              name: def.name,
+              weight: def.weight,
+              score: def.weight,
+              status: 'PASS',
+              frameworks: formatFrameworkRefs(def, frameworks),
+              details: `${evidenceCount} verifiable PR/change evidence link(s) attached.`,
+            },
+            findings: [],
+          };
+        }
+
+        return {
+          control: {
+            id: def.id,
+            name: def.name,
+            weight: def.weight,
+            score: 0,
+            status: 'FAIL',
+            frameworks: formatFrameworkRefs(def, frameworks),
+            details: 'No linked Pull Request, commit, or CI/CD change artifact found.',
+          },
+          findings: [
+            {
+              controlId: def.id,
+              code: 'MISSING_PR_EVIDENCE',
+              severity: 'HIGH',
+              frameworks: formatFrameworkRefs(def, frameworks),
+              message: 'No linked Pull Request, commit, or build artifact is attached to this issue.',
+              remediation: 'Link the relevant GitHub/Bitbucket/GitLab Pull Request or CI deployment artifact to the Jira issue.',
+            },
+          ],
+        };
+      }
+
+      function evaluateConfluenceRca(issue, frameworks) {
+        const def = CONTROL_CATALOG.CONFLUENCE_RCA_03;
+        const explicitPages = Array.isArray(issue.confluencePages)
+          ? issue.confluencePages.filter((x) => (typeof x === 'string' ? x.trim().length > 0 : Boolean(x)))
+          : [];
+        const remoteCandidates = collectLinkStrings(issue.remoteLinks);
+        const matchedRemote = remoteCandidates.filter((entry) =>
+          CONFLUENCE_RCA_PATTERNS.some((pattern) => pattern.test(entry))
+        );
+
+        const count = Math.max(explicitPages.length, matchedRemote.length);
+        if (count > 0) {
+          return {
+            control: {
+              id: def.id,
+              name: def.name,
+              weight: def.weight,
+              score: def.weight,
+              status: 'PASS',
+              frameworks: formatFrameworkRefs(def, frameworks),
+              details: `${count} linked Confluence RCA / compliance record page(s) verified.`,
+            },
+            findings: [],
+          };
+        }
+
+        return {
+          control: {
+            id: def.id,
+            name: def.name,
+            weight: def.weight,
+            score: 0,
+            status: 'FAIL',
+            frameworks: formatFrameworkRefs(def, frameworks),
+            details: 'No linked Confluence RCA, postmortem, or compliance record page detected.',
+          },
+          findings: [
+            {
+              controlId: def.id,
+              code: 'MISSING_CONFLUENCE_RCA',
+              severity: 'HIGH',
+              frameworks: formatFrameworkRefs(def, frameworks),
+              message: 'No linked Confluence RCA or audit evidence page found for this issue.',
+              remediation: 'Generate and link a Confluence Audit Evidence Pack or Postmortem RCA page.',
+            },
+          ],
+        };
+      }
+
+      function evaluateSla(issue, severity, frameworks, nowMs) {
+        const def = CONTROL_CATALOG.SLA_04;
+        const thresholdHours =
+          typeof issue.slaTargetHours === 'number' && issue.slaTargetHours > 0
+            ? issue.slaTargetHours
+            : SLA_THRESHOLDS_HOURS[severity] || SLA_THRESHOLDS_HOURS.MEDIUM;
+
+        let elapsedHours = null;
+        if (typeof issue.elapsedHours === 'number' && Number.isFinite(issue.elapsedHours)) {
+          elapsedHours = Math.max(0, issue.elapsedHours);
+        } else if (issue.createdAt) {
+          const startMs = Date.parse(issue.createdAt);
+          const endMs = issue.resolvedAt ? Date.parse(issue.resolvedAt) : nowMs;
+          if (Number.isFinite(startMs) && Number.isFinite(endMs) && endMs >= startMs) {
+            elapsedHours = Number(((endMs - startMs) / (1000 * 60 * 60)).toFixed(2));
+          }
+        }
+
+        const breached = issue.slaBreached === true || (elapsedHours !== null && elapsedHours > thresholdHours);
+        if (breached) {
+          const elapsedText =
+            elapsedHours !== null ? `${elapsedHours}h elapsed vs ${thresholdHours}h SLA` : 'SLA breach flag recorded';
+          return {
+            control: {
+              id: def.id,
+              name: def.name,
+              weight: def.weight,
+              score: 0,
+              status: 'FAIL',
+              frameworks: formatFrameworkRefs(def, frameworks),
+              details: `SLA breached (${elapsedText}).`,
+            },
+            findings: [
+              {
+                controlId: def.id,
+                code: 'SLA_BREACHED',
+                severity: severity === 'CRITICAL' ? 'CRITICAL' : 'HIGH',
+                frameworks: formatFrameworkRefs(def, frameworks),
+                message: `SLA threshold exceeded for ${severity} issue (${elapsedText}).`,
+                remediation: 'Document the SLA breach exception, executive acknowledgment, and corrective timeline in the RCA.',
+              },
+            ],
+          };
+        }
+
+        const approaching = !issue.resolvedAt && elapsedHours !== null && elapsedHours >= thresholdHours * 0.8;
+        if (approaching) {
+          return {
+            control: {
+              id: def.id,
+              name: def.name,
+              weight: def.weight,
+              score: Math.round(def.weight * 0.67),
+              status: 'WARN',
+              frameworks: formatFrameworkRefs(def, frameworks),
+              details: `Approaching SLA limit (${elapsedHours}h / ${thresholdHours}h).`,
+            },
+            findings: [
+              {
+                controlId: def.id,
+                code: 'SLA_AT_RISK',
+                severity: 'MEDIUM',
+                frameworks: formatFrameworkRefs(def, frameworks),
+                message: `Issue is at ${Math.round((elapsedHours / thresholdHours) * 100)}% of its ${thresholdHours}h SLA window.`,
+                remediation: 'Escalate resolution or document mitigation progress before the SLA threshold expires.',
+              },
+            ],
+          };
+        }
+
+        return {
+          control: {
+            id: def.id,
+            name: def.name,
+            weight: def.weight,
+            score: def.weight,
+            status: 'PASS',
+            frameworks: formatFrameworkRefs(def, frameworks),
+            details:
+              elapsedHours !== null
+                ? `Within SLA (${elapsedHours}h / ${thresholdHours}h).`
+                : `Within SLA (target ${thresholdHours}h).`,
+          },
+          findings: [],
+        };
+      }
+
+      function hasFieldValue(val) {
+        if (val === null || val === undefined) return false;
+        if (typeof val === 'string') return val.trim().length > 0;
+        if (Array.isArray(val)) return val.length > 0;
+        if (typeof val === 'object') return Object.keys(val).length > 0;
+        return true;
+      }
+
+      function evaluateMandatoryFields(issue, severity, frameworks) {
+        const def = CONTROL_CATALOG.MANDATORY_FIELDS_05;
+        const issueType = String(issue.issueType || 'Incident').toLowerCase();
+        const isIncident =
+          issueType.includes('incident') ||
+          issueType.includes('bug') ||
+          issueType.includes('outage') ||
+          issueType.includes('problem');
+
+        const required = [
+          { key: 'summary', label: 'Issue Summary' },
+          { key: 'environment', label: 'Target Environment' },
+        ];
+
+        if (severity === 'HIGH' || severity === 'CRITICAL') {
+          required.push({ key: 'riskLevel', label: 'Risk / Impact Assessment' });
+          required.push({ key: 'rollbackPlan', label: 'Rollback / Recovery Plan' });
+          if (isIncident) required.push({ key: 'rootCause', label: 'Root Cause Summary' });
+        }
+
+        if (severity === 'CRITICAL') {
+          required.push({ key: 'affectedSystems', label: 'Affected Systems / Services' });
+        }
+
+        const missing = required.filter((field) => !hasFieldValue(issue[field.key]));
+        const presentCount = required.length - missing.length;
+        const score = Math.round((def.weight * presentCount) / required.length);
+
+        if (missing.length === 0) {
+          return {
+            control: {
+              id: def.id,
+              name: def.name,
+              weight: def.weight,
+              score: def.weight,
+              status: 'PASS',
+              frameworks: formatFrameworkRefs(def, frameworks),
+              details: `All ${required.length} mandatory ${severity} audit fields are populated.`,
+            },
+            findings: [],
+          };
+        }
+
+        const missingLabels = missing.map((m) => m.label).join(', ');
+        return {
+          control: {
+            id: def.id,
+            name: def.name,
+            weight: def.weight,
+            score,
+            status: score === 0 ? 'FAIL' : 'WARN',
+            frameworks: formatFrameworkRefs(def, frameworks),
+            details: `Missing ${missing.length}/${required.length} mandatory field(s): ${missingLabels}.`,
+          },
+          findings: [
+            {
+              controlId: def.id,
+              code: 'MISSING_MANDATORY_FIELDS',
+              severity: severity === 'CRITICAL' ? 'HIGH' : 'MEDIUM',
+              frameworks: formatFrameworkRefs(def, frameworks),
+              message: `Missing required ${severity} compliance fields: ${missingLabels}.`,
+              remediation: `Populate the missing Jira fields (${missing.map((m) => m.key).join(', ')}) before closing or deploying.`,
+            },
+          ],
+        };
+      }
+
+      function evaluateCompliance(issue = {}, options = {}) {
+        const frameworks = normalizeFrameworks(options.frameworks || issue.frameworks);
+        const nowIso = options.now ? new Date(options.now).toISOString() : new Date().toISOString();
+        const nowMs = Date.parse(nowIso);
+        const severity = normalizeSeverity(issue.severity || issue.priority);
+        const issueKey = String(issue.key || issue.issueKey || 'UNKNOWN').trim();
+        const issueType = String(issue.issueType || 'Change Request').trim();
+
+        const sodDef = CONTROL_CATALOG.SOD_01;
+        const sodResult = verifySeparationOfDuties(issue);
+        let sodScore = sodDef.weight;
+        let sodStatus = 'PASS';
+        if (sodResult.hasCriticalViolation) {
+          sodScore = 0;
+          sodStatus = 'FAIL';
+        } else if (!sodResult.compliant) {
+          sodScore = Math.max(0, sodDef.weight - 10 * sodResult.violations.length);
+          sodStatus = 'WARN';
+        }
+
+        const sodControl = {
+          id: sodDef.id,
+          name: sodDef.name,
+          weight: sodDef.weight,
+          score: sodScore,
+          status: sodStatus,
+          frameworks: formatFrameworkRefs(sodDef, frameworks),
+          details: sodResult.compliant
+            ? 'Independent approver verified with zero role overlap.'
+            : sodResult.violations.map((v) => v.message).join(' '),
+        };
+
+        const sodFindings = sodResult.violations.map((v) => ({
+          controlId: sodDef.id,
+          code: v.code,
+          severity: v.severity,
+          frameworks: formatFrameworkRefs(sodDef, frameworks),
+          message: v.message,
+          remediation: v.remediation,
+        }));
+
+        const prEval = evaluatePrEvidence(issue, frameworks);
+        const rcaEval = evaluateConfluenceRca(issue, frameworks);
+        const slaEval = evaluateSla(issue, severity, frameworks, nowMs);
+        const fieldsEval = evaluateMandatoryFields(issue, severity, frameworks);
+
+        const controls = [sodControl, prEval.control, rcaEval.control, slaEval.control, fieldsEval.control];
+        const findings = [...sodFindings, ...prEval.findings, ...rcaEval.findings, ...slaEval.findings, ...fieldsEval.findings];
+
+        const score = controls.reduce((acc, ctrl) => acc + ctrl.score, 0);
+        const maxScore = controls.reduce((acc, ctrl) => acc + ctrl.weight, 0);
+        const criticalCount = findings.filter((f) => f.severity === 'CRITICAL').length;
+
+        let grade = 'PASS';
+        if (criticalCount > 0 || score < 60) grade = 'FAIL';
+        else if (score < 85) grade = 'WARN';
+
+        const remediationChecklist = findings.map((f, idx) => ({
+          step: idx + 1,
+          controlId: f.controlId,
+          priority: f.severity,
+          action: f.remediation,
+        }));
+
+        return {
+          issueKey,
+          issueType,
+          summary: issue.summary || '',
+          severity,
+          frameworks,
+          score,
+          maxScore,
+          grade,
+          passed: grade === 'PASS',
+          criticalFindingsCount: criticalCount,
+          actors: sodResult.actors,
+          controls,
+          findings,
+          remediationChecklist,
+          evaluatedAt: nowIso,
+        };
+      }
+
+      // =========================================================================
+      // 2. Evidence Pack Generator & Real Browser SHA-256 (evidencePack.mjs)
+      // =========================================================================
+      const EVIDENCE_SCHEMA_VERSION = '1.0.0';
+
+      function canonicalizeValue(value) {
+        if (value === null || value === undefined) return null;
+        if (Array.isArray(value)) return value.map((item) => canonicalizeValue(item));
+        if (typeof value === 'object') {
+          const sorted = {};
+          for (const key of Object.keys(value).sort()) {
+            const v = value[key];
+            if (v !== undefined) sorted[key] = canonicalizeValue(v);
+          }
+          return sorted;
+        }
+        return value;
+      }
+
+      function canonicalStringify(value) {
+        return JSON.stringify(canonicalizeValue(value));
+      }
+
+      // Pure-JS SHA-256 fallback ONLY if file:// restricts crypto.subtle
+      function sha256FallbackHex(ascii) {
+        const bytes = new TextEncoder().encode(ascii);
+        const K = [
+          0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+          0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+          0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+          0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+          0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+          0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+          0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+          0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2,
+        ];
+        const H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+        const bitLen = bytes.length * 8;
+        const paddedLen = Math.ceil((bytes.length + 9) / 64) * 64;
+        const msg = new Uint8Array(paddedLen);
+        msg.set(bytes);
+        msg[bytes.length] = 0x80;
+        const view = new DataView(msg.buffer);
+        view.setUint32(paddedLen - 8, Math.floor(bitLen / 0x100000000), false);
+        view.setUint32(paddedLen - 4, bitLen >>> 0, false);
+
+        const W = new Uint32Array(64);
+        const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+        for (let i = 0; i < paddedLen; i += 64) {
+          for (let t = 0; t < 16; t++) W[t] = view.getUint32(i + t * 4, false);
+          for (let t = 16; t < 64; t++) {
+            const s0 = rotr(W[t - 15], 7) ^ rotr(W[t - 15], 18) ^ (W[t - 15] >>> 3);
+            const s1 = rotr(W[t - 2], 17) ^ rotr(W[t - 2], 19) ^ (W[t - 2] >>> 10);
+            W[t] = (W[t - 16] + s0 + W[t - 7] + s1) >>> 0;
+          }
+          let [a, b, c, d, e, f, g, h] = H;
+          for (let t = 0; t < 64; t++) {
+            const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+            const ch = (e & f) ^ (~e & g);
+            const t1 = (h + S1 + ch + K[t] + W[t]) >>> 0;
+            const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+            const maj = (a & b) ^ (a & c) ^ (b & c);
+            const t2 = (S0 + maj) >>> 0;
+            h = g; g = f; f = e; e = (d + t1) >>> 0;
+            d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+          }
+          H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+          H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+        }
+        return H.map((v) => v.toString(16).padStart(8, '0')).join('');
+      }
+
+      async function computeSha256Digest(payload) {
+        const serialized = typeof payload === 'string' ? payload : canonicalStringify(payload);
+        if (window.crypto && window.crypto.subtle) {
+          const data = new TextEncoder().encode(serialized);
+          const hashBuf = await window.crypto.subtle.digest('SHA-256', data);
+          return Array.from(new Uint8Array(hashBuf))
+            .map((b) => b.toString(16).padStart(2, '0'))
+            .join('');
+        }
+        return sha256FallbackHex(serialized);
+      }
+
+      function escapeXml(value) {
+        return String(value ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&apos;');
+      }
+
+      function gradeToMacroColor(grade) {
+        if (grade === 'PASS') return 'Green';
+        if (grade === 'WARN') return 'Yellow';
+        return 'Red';
+      }
+
+      function buildCanonicalSnapshot(evaluation, options = {}) {
+        const generatedAt = options.generatedAt || evaluation.evaluatedAt || new Date().toISOString();
+        return canonicalizeValue({
+          schemaVersion: EVIDENCE_SCHEMA_VERSION,
+          generator: 'AuditTrail Sentinel',
+          generatedAt,
+          issueKey: evaluation.issueKey,
+          issueType: evaluation.issueType,
+          summary: evaluation.summary || '',
+          severity: evaluation.severity,
+          frameworks: evaluation.frameworks || [],
+          score: evaluation.score,
+          maxScore: evaluation.maxScore ?? 100,
+          grade: evaluation.grade,
+          passed: Boolean(evaluation.passed),
+          actors: evaluation.actors || {},
+          controls: (evaluation.controls || []).map((c) => ({
+            id: c.id,
+            name: c.name,
+            score: c.score,
+            weight: c.weight,
+            status: c.status,
+            frameworks: c.frameworks || [],
+            details: c.details || '',
+          })),
+          findings: (evaluation.findings || []).map((f) => ({
+            controlId: f.controlId,
+            code: f.code,
+            severity: f.severity,
+            frameworks: f.frameworks || [],
+            message: f.message,
+            remediation: f.remediation,
+          })),
+          remediationChecklist: evaluation.remediationChecklist || [],
+        });
+      }
+
+      function renderConfluenceStorageXhtml(snapshot, digest) {
+        const gradeColor = gradeToMacroColor(snapshot.grade);
+        const frameworksText = (snapshot.frameworks || []).join(', ');
+
+        const controlRows = (snapshot.controls || [])
+          .map((ctrl) => {
+            const color = gradeToMacroColor(ctrl.status);
+            return [
+              '<tr>',
+              `<td><code>${escapeXml(ctrl.id)}</code></td>`,
+              `<td>${escapeXml(ctrl.name)}</td>`,
+              `<td>${escapeXml((ctrl.frameworks || []).join(', '))}</td>`,
+              `<td>${escapeXml(ctrl.score)} / ${escapeXml(ctrl.weight)}</td>`,
+              `<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">${color}</ac:parameter><ac:parameter ac:name="title">${escapeXml(ctrl.status)}</ac:parameter></ac:structured-macro></td>`,
+              `<td>${escapeXml(ctrl.details)}</td>`,
+              '</tr>',
+            ].join('');
+          })
+          .join('\n');
+
+        const findingsSection =
+          (snapshot.findings || []).length === 0
+            ? '<p>No compliance findings detected. All evaluated controls satisfied.</p>'
+            : [
+                '<table><thead><tr><th>Severity</th><th>Control</th><th>Code</th><th>Finding</th><th>Remediation</th></tr></thead><tbody>',
+                ...(snapshot.findings || []).map(
+                  (f) =>
+                    `<tr><td><strong>${escapeXml(f.severity)}</strong></td><td><code>${escapeXml(f.controlId)}</code></td><td><code>${escapeXml(f.code)}</code></td><td>${escapeXml(f.message)}</td><td>${escapeXml(f.remediation)}</td></tr>`
+                ),
+                '</tbody></table>',
+              ].join('\n');
+
+        const actors = snapshot.actors || {};
+        const actorsTable = [
+          '<table><thead><tr><th>Role</th><th>Recorded Identity</th></tr></thead><tbody>',
+          `<tr><td>Reporter</td><td>${escapeXml(actors.reporter || 'Unassigned')}</td></tr>`,
+          `<tr><td>Implementer / Assignee</td><td>${escapeXml(actors.assignee || 'Unassigned')}</td></tr>`,
+          `<tr><td>Independent Approver</td><td>${escapeXml(actors.approver || 'Missing')}</td></tr>`,
+          `<tr><td>Deployer</td><td>${escapeXml(actors.deployer || 'Unassigned')}</td></tr>`,
+          '</tbody></table>',
+        ].join('\n');
+
+        return [
+          `<ac:structured-macro ac:name="info"><ac:rich-text-body>`,
+          `<p><strong>AuditTrail Sentinel Compliance Record</strong> — Issue <code>${escapeXml(snapshot.issueKey)}</code> (${escapeXml(snapshot.issueType)} / ${escapeXml(snapshot.severity)})</p>`,
+          `<p>Compliance Score: <strong>${escapeXml(snapshot.score)} / ${escapeXml(snapshot.maxScore)}</strong> `,
+          `<ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">${gradeColor}</ac:parameter><ac:parameter ac:name="title">${escapeXml(snapshot.grade)}</ac:parameter></ac:structured-macro></p>`,
+          `<p>Frameworks Evaluated: ${escapeXml(frameworksText)} | Generated (UTC): <code>${escapeXml(snapshot.generatedAt)}</code></p>`,
+          `</ac:rich-text-body></ac:structured-macro>`,
+          `<h2>1. Issue Summary &amp; Separation of Duties</h2>`,
+          `<p><strong>Summary:</strong> ${escapeXml(snapshot.summary || 'N/A')}</p>`,
+          actorsTable,
+          `<h2>2. Control Breakdown</h2>`,
+          `<table><thead><tr><th>Control ID</th><th>Control Name</th><th>Framework Mapping</th><th>Score</th><th>Status</th><th>Evidence Summary</th></tr></thead><tbody>`,
+          controlRows,
+          `</tbody></table>`,
+          `<h2>3. Compliance Findings &amp; Remediation</h2>`,
+          findingsSection,
+          `<h2>4. Tamper-Evident Cryptographic Digest</h2>`,
+          `<ac:structured-macro ac:name="code"><ac:parameter ac:name="language">text</ac:parameter><ac:plain-text-body><![CDATA[Schema Version: ${snapshot.schemaVersion}`,
+          `Algorithm: SHA-256 (Canonical JSON)`,
+          `Issue Key: ${snapshot.issueKey}`,
+          `Timestamp (UTC): ${snapshot.generatedAt}`,
+          `SHA-256 Digest: ${digest}]]></ac:plain-text-body></ac:structured-macro>`,
+        ].join('\n');
+      }
+
+      async function generateEvidencePack(evaluation, options = {}) {
+        const spaceKey = String(options.spaceKey || 'COMP').trim().toUpperCase() || 'COMP';
+        const snapshot = buildCanonicalSnapshot(evaluation, options);
+        const canonicalJson = canonicalStringify(snapshot);
+        const digest = await computeSha256Digest(canonicalJson);
+        const storageXhtml = renderConfluenceStorageXhtml(snapshot, digest);
+        const title =
+          options.title ||
+          `Audit Evidence Pack — ${snapshot.issueKey} (${snapshot.grade} ${snapshot.score}/${snapshot.maxScore})`;
+
+        return {
+          title,
+          spaceKey,
+          issueKey: snapshot.issueKey,
+          generatedAt: snapshot.generatedAt,
+          algorithm: 'SHA-256',
+          schemaVersion: snapshot.schemaVersion,
+          digest,
+          canonicalJson,
+          snapshot,
+          storageXhtml,
+        };
+      }
+
+      // =========================================================================
+      // 3. Preset Scenarios
+      // =========================================================================
+      const PRESETS = {
+        'INC-309': {
+          key: 'INC-309',
+          issueType: 'Incident',
+          severity: 'CRITICAL',
+          summary: 'Unencrypted PHI export job triggered in prod-billing',
+          reporter: 'alice.chen',
+          assignee: 'alice.chen',
+          approver: 'alice.chen',
+          deployer: 'bob.ops',
+          prUrl: 'https://github.com/acme-health/billing-worker/pull/814',
+          rcaUrl: '',
+          elapsedHours: 5.5,
+          environment: 'prod-us-east-1',
+          riskLevel: 'Critical — PHI exposure',
+          rollbackPlan: 'Disable batch cron & rotate S3 bucket policy',
+          rootCause: '',
+          affectedSystems: 'billing-exporter, phi-storage',
+        },
+        'CHG-204': {
+          key: 'CHG-204',
+          issueType: 'Change Request',
+          severity: 'HIGH',
+          summary: 'Upgrade TLS 1.3 cipher suite on FinTech payment gateway',
+          reporter: 'maya.patel',
+          assignee: 'dev.lin',
+          approver: 'sec.morgan',
+          deployer: 'ci-release-bot',
+          prUrl: 'https://github.com/acme-fintech/payment-gw/pull/2041',
+          rcaUrl: 'https://acme.atlassian.net/wiki/spaces/COMP/pages/99204/CHG-204-Change-Record',
+          elapsedHours: 6.2,
+          environment: 'prod-eu-west-1',
+          riskLevel: 'High — Payment ingress',
+          rollbackPlan: 'Helm rollback to revision 48 with zero-downtime drain',
+          rootCause: 'Scheduled PCI-DSS / SOC-2 cipher hardening',
+          affectedSystems: 'payment-gateway, api-ingress',
+        },
+        'SEC-101': {
+          key: 'SEC-101',
+          issueType: 'Incident',
+          severity: 'MEDIUM',
+          summary: 'Elevated 403 rate on OAuth token introspection endpoint',
+          reporter: 'alex.kim',
+          assignee: 'dev.lin',
+          approver: 'sec.morgan',
+          deployer: 'ci-release-bot',
+          prUrl: 'https://github.com/acme-platform/auth-service/pull/519',
+          rcaUrl: '',
+          elapsedHours: 18,
+          environment: 'prod-us-west-2',
+          riskLevel: 'Medium — Auth latency',
+          rollbackPlan: 'Revert JWKS cache TTL configmap',
+          rootCause: 'Stale JWKS key rotation window during regional failover',
+          affectedSystems: 'auth-service',
+        },
+      };
+
+      // =========================================================================
+      // 4. DOM State & UI Wiring
+      // =========================================================================
+      const state = {
+        activePreset: 'INC-309',
+        frameworks: ['SOC-2', 'ISO-27001', 'HIPAA'],
+        activeTab: 'panel',
+        activeEvidenceView: 'preview',
+        activeTool: 'scan_issue_compliance',
+        lastEvaluation: null,
+        lastPack: null,
+      };
+
+      const el = (id) => document.getElementById(id);
+
+      function showToast(msg) {
+        const toast = el('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => toast.classList.remove('show'), 2200);
+      }
+
+      async function copyText(text, label) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(`Copied ${label} to clipboard`);
+        } catch {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(`Copied ${label} to clipboard`);
+        }
+      }
+
+      function lozengeClass(status) {
+        if (status === 'PASS') return 'lozenge-pass';
+        if (status === 'WARN') return 'lozenge-warn';
+        return 'lozenge-fail';
+      }
+
+      function readFormAsIssue() {
+        const prUrl = el('f-pr').value.trim();
+        const rcaUrl = el('f-rca').value.trim();
+        const elapsedRaw = el('f-elapsed').value;
+        const elapsedHours = elapsedRaw === '' ? null : Number(elapsedRaw);
+        const systemsRaw = el('f-systems').value.trim();
+
+        return {
+          key: el('f-key').value.trim() || 'UNKNOWN',
+          issueType: el('f-type').value,
+          severity: el('f-severity').value,
+          summary: el('f-summary').value.trim(),
+          reporter: el('f-reporter').value.trim() || null,
+          assignee: el('f-assignee').value.trim() || null,
+          approver: el('f-approver').value.trim() || null,
+          deployer: el('f-deployer').value.trim() || null,
+          linkedPullRequests: prUrl ? [prUrl] : [],
+          confluencePages: rcaUrl ? [rcaUrl] : [],
+          remoteLinks: [prUrl, rcaUrl].filter(Boolean),
+          elapsedHours: Number.isFinite(elapsedHours) ? elapsedHours : null,
+          environment: el('f-env').value.trim(),
+          riskLevel: el('f-risk').value.trim(),
+          rollbackPlan: el('f-rollback').value.trim(),
+          rootCause: el('f-rootcause').value.trim(),
+          affectedSystems: systemsRaw ? systemsRaw.split(',').map((s) => s.trim()).filter(Boolean) : [],
+        };
+      }
+
+      function loadPreset(presetKey) {
+        const p = PRESETS[presetKey];
+        if (!p) return;
+        state.activePreset = presetKey;
+        el('f-key').value = p.key;
+        el('f-type').value = p.issueType;
+        el('f-severity').value = p.severity;
+        el('f-summary').value = p.summary;
+        el('f-reporter').value = p.reporter;
+        el('f-assignee').value = p.assignee;
+        el('f-approver').value = p.approver;
+        el('f-deployer').value = p.deployer;
+        el('f-pr').value = p.prUrl;
+        el('f-rca').value = p.rcaUrl;
+        el('f-elapsed').value = p.elapsedHours;
+        el('f-env').value = p.environment;
+        el('f-risk').value = p.riskLevel;
+        el('f-rollback').value = p.rollbackPlan;
+        el('f-rootcause').value = p.rootCause;
+        el('f-systems').value = p.affectedSystems;
+
+        document.querySelectorAll('.preset-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.preset === presetKey);
+        });
+
+        recomputeAll();
+      }
+
+      function renderJiraPanel(evaluation) {
+        // Update form badges
+        const sev = evaluation.severity;
+        el('form-severity-badge').textContent = sev;
+        el('sla-target-hint').textContent = `Target: ${SLA_THRESHOLDS_HOURS[sev]}h`;
+
+        const sodCtrl = evaluation.controls.find((c) => c.id === 'SOD_01');
+        const miniBadge = el('sod-mini-badge');
+        miniBadge.className = `lozenge ${lozengeClass(sodCtrl.status)}`;
+        miniBadge.textContent = sodCtrl.status === 'PASS' ? 'VERIFIED' : sodCtrl.status === 'WARN' ? 'OVERLAP' : 'CONFLICT';
+
+        // Score gauge
+        const circumference = 2 * Math.PI * 42;
+        const offset = circumference * (1 - evaluation.score / evaluation.maxScore);
+        const arc = el('gauge-arc');
+        arc.style.strokeDasharray = circumference.toFixed(2);
+        arc.style.strokeDashoffset = offset.toFixed(2);
+        arc.style.stroke =
+          evaluation.grade === 'PASS' ? '#00875A' : evaluation.grade === 'WARN' ? '#FF991F' : '#DE350B';
+
+        el('score-num').textContent = evaluation.score;
+        el('hero-key').textContent = evaluation.issueKey;
+        const heroGrade = el('hero-grade');
+        heroGrade.textContent = evaluation.grade;
+        heroGrade.className = `lozenge ${lozengeClass(evaluation.grade)}`;
+        el('hero-type').textContent = evaluation.issueType;
+        el('hero-sev').textContent = evaluation.severity;
+        el('hero-summary').textContent = evaluation.summary || '(No summary provided)';
+        el('hero-subline').innerHTML = `
+          <span>Frameworks: <strong>${escapeXml(evaluation.frameworks.join(', '))}</strong></span>
+          <span>&middot;</span>
+          <span>Critical Findings: <strong>${evaluation.criticalFindingsCount}</strong></span>
+          <span>&middot;</span>
+          <span>Total Findings: <strong>${evaluation.findings.length}</strong></span>
+        `;
+
+        // SoD Matrix
+        const a = evaluation.actors;
+        const conflictApprover = !a.approver || (a.reporter && a.approver === a.reporter) || (a.assignee && a.approver === a.assignee) || (a.deployer && a.approver === a.deployer);
+        const conflictReporter = Boolean(a.reporter && ((a.approver && a.reporter === a.approver) || (a.deployer && a.reporter === a.deployer)));
+        const conflictAssignee = Boolean(a.assignee && a.approver && a.assignee === a.approver);
+        const conflictDeployer = Boolean(a.deployer && ((a.approver && a.deployer === a.approver) || (a.reporter && a.deployer === a.reporter)));
+
+        const roles = [
+          { label: 'Reporter', val: a.reporter, conflict: conflictReporter },
+          { label: 'Assignee', val: a.assignee, conflict: conflictAssignee },
+          { label: 'Approver', val: a.approver, conflict: conflictApprover },
+          { label: 'Deployer', val: a.deployer, conflict: conflictDeployer },
+        ];
+
+        el('sod-strip').innerHTML = roles
+          .map(
+            (r) => `
+          <div class="actor-card ${r.conflict ? 'conflict' : ''}">
+            <div class="actor-role">${r.label}</div>
+            <div class="actor-val ${r.val ? '' : 'missing'}" title="${escapeXml(r.val || 'Missing')}">${escapeXml(r.val || 'Missing')}</div>
+          </div>`
+          )
+          .join('');
+
+        // Control Breakdown Table
+        el('controls-tbody').innerHTML = evaluation.controls
+          .map(
+            (c) => `
+          <tr>
+            <td>
+              <div><code class="inline">${escapeXml(c.id)}</code></div>
+              <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">${escapeXml(c.name)}</div>
+            </td>
+            <td>
+              <div class="fw-chips">${c.frameworks.map((fw) => `<span class="fw-chip">${escapeXml(fw)}</span>`).join('')}</div>
+            </td>
+            <td><strong>${c.weight}</strong></td>
+            <td><strong>${c.score}</strong> / ${c.weight}</td>
+            <td><span class="lozenge ${lozengeClass(c.status)}">${c.status}</span></td>
+            <td>${escapeXml(c.details)}</td>
+          </tr>`
+          )
+          .join('');
+
+        // Remediation Checklist
+        const remEl = el('remediation-list');
+        if (evaluation.remediationChecklist.length === 0) {
+          remEl.innerHTML = `
+            <div class="empty-pass">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              All compliance controls satisfied. Ready to generate tamper-evident Confluence Audit Evidence Pack.
+            </div>`;
+        } else {
+          remEl.innerHTML = `<div class="checklist">${evaluation.remediationChecklist
+            .map(
+              (item) => `
+            <div class="check-item">
+              <div class="check-step">${item.step}</div>
+              <div class="check-body">
+                <div class="check-meta">
+                  <span class="lozenge ${item.priority === 'CRITICAL' ? 'lozenge-fail' : item.priority === 'HIGH' ? 'lozenge-warn' : 'lozenge-neutral'}">${escapeXml(item.priority)}</span>
+                  <code class="inline">${escapeXml(item.controlId)}</code>
+                </div>
+                <div class="check-action">${escapeXml(item.action)}</div>
+              </div>
+            </div>`
+            )
+            .join('')}</div>`;
+        }
+      }
+
+      function renderEvidencePack(pack) {
+        const s = pack.snapshot;
+        el('evidence-digest-value').textContent = pack.digest;
+        el('verify-banner').className = 'verify-banner';
+        el('verify-banner').textContent = '';
+
+        // Formatted Confluence Preview
+        el('ev-view-preview').innerHTML = `
+          <div class="conf-page">
+            <div class="conf-breadcrumb">Confluence &rsaquo; Space <strong>${escapeXml(pack.spaceKey)}</strong> &rsaquo; Audit Evidence Packs</div>
+            <h2 class="conf-page-title">${escapeXml(pack.title)}</h2>
+            <div class="conf-info-macro">
+              <p><strong>AuditTrail Sentinel Compliance Record</strong> &mdash; Issue <code class="inline">${escapeXml(s.issueKey)}</code> (${escapeXml(s.issueType)} / ${escapeXml(s.severity)})</p>
+              <p>Compliance Score: <strong>${s.score} / ${s.maxScore}</strong> <span class="lozenge ${lozengeClass(s.grade)}">${s.grade}</span></p>
+              <p>Frameworks Evaluated: <strong>${escapeXml(s.frameworks.join(', '))}</strong> &nbsp;|&nbsp; Generated (UTC): <code class="inline">${escapeXml(s.generatedAt)}</code></p>
+            </div>
+
+            <h3>1. Issue Summary &amp; Separation of Duties</h3>
+            <p style="margin:0 0 10px;"><strong>Summary:</strong> ${escapeXml(s.summary || 'N/A')}</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Role</th><th>Recorded Identity</th></tr></thead>
+                <tbody>
+                  <tr><td>Reporter</td><td><code class="inline">${escapeXml(s.actors.reporter || 'Unassigned')}</code></td></tr>
+                  <tr><td>Implementer / Assignee</td><td><code class="inline">${escapeXml(s.actors.assignee || 'Unassigned')}</code></td></tr>
+                  <tr><td>Independent Approver</td><td><code class="inline">${escapeXml(s.actors.approver || 'Missing')}</code></td></tr>
+                  <tr><td>Deployer</td><td><code class="inline">${escapeXml(s.actors.deployer || 'Unassigned')}</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>2. Control Breakdown</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Control ID</th><th>Control Name</th><th>Frameworks</th><th>Score</th><th>Status</th><th>Evidence Summary</th></tr></thead>
+                <tbody>
+                  ${s.controls
+                    .map(
+                      (c) => `
+                    <tr>
+                      <td><code class="inline">${escapeXml(c.id)}</code></td>
+                      <td>${escapeXml(c.name)}</td>
+                      <td>${escapeXml(c.frameworks.join(', '))}</td>
+                      <td>${c.score} / ${c.weight}</td>
+                      <td><span class="lozenge ${lozengeClass(c.status)}">${c.status}</span></td>
+                      <td>${escapeXml(c.details)}</td>
+                    </tr>`
+                    )
+                    .join('')}
+                </tbody>
+              </table>
+            </div>
+
+            <h3>3. Compliance Findings &amp; Remediation</h3>
+            ${
+              s.findings.length === 0
+                ? '<p style="color:var(--pass-text); font-weight:600;">No compliance findings detected. All evaluated controls satisfied.</p>'
+                : `<div class="table-wrap"><table><thead><tr><th>Severity</th><th>Control</th><th>Code</th><th>Finding</th><th>Remediation</th></tr></thead><tbody>${s.findings
+                    .map(
+                      (f) =>
+                        `<tr><td><strong>${escapeXml(f.severity)}</strong></td><td><code class="inline">${escapeXml(f.controlId)}</code></td><td><code class="inline">${escapeXml(f.code)}</code></td><td>${escapeXml(f.message)}</td><td>${escapeXml(f.remediation)}</td></tr>`
+                    )
+                    .join('')}</tbody></table></div>`
+            }
+
+            <h3>4. Tamper-Evident Cryptographic Digest</h3>
+            <pre class="code-block">Schema Version: ${escapeXml(s.schemaVersion)}
+Algorithm: SHA-256 (Canonical JSON)
+Issue Key: ${escapeXml(s.issueKey)}
+Timestamp (UTC): ${escapeXml(s.generatedAt)}
+SHA-256 Digest: ${escapeXml(pack.digest)}</pre>
+          </div>
+        `;
+
+        el('ev-view-xhtml').textContent = pack.storageXhtml;
+        el('ev-view-json').textContent = JSON.stringify(JSON.parse(pack.canonicalJson), null, 2);
+      }
+
+      async function renderPlayground(toolName) {
+        state.activeTool = toolName;
+        document.querySelectorAll('.tool-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.tool === toolName);
+        });
+
+        const issue = readFormAsIssue();
+        const evaluation = state.lastEvaluation || evaluateCompliance(issue, { frameworks: state.frameworks });
+        const pack = state.lastPack || (await generateEvidencePack(evaluation, { spaceKey: el('f-space').value }));
+
+        let protocol = 'Rovo Action';
+        let summaryHtml = '';
+        let payload = null;
+
+        if (toolName === 'scan_issue_compliance') {
+          protocol = 'Rovo Action · GET';
+          summaryHtml = `Evaluated <strong>${escapeXml(evaluation.issueKey)}</strong> (${escapeXml(evaluation.severity)}) against <strong>${escapeXml(evaluation.frameworks.join(', '))}</strong>: scored <strong>${evaluation.score}/100</strong> (<span class="lozenge ${lozengeClass(evaluation.grade)}">${evaluation.grade}</span>) with <strong>${evaluation.findings.length}</strong> finding(s) and <strong>${evaluation.criticalFindingsCount}</strong> CRITICAL blocker(s).`;
+          payload = {
+            action: 'scan-issue-compliance',
+            input: { issueKey: evaluation.issueKey, frameworks: evaluation.frameworks.join(', ') },
+            output: evaluation,
+          };
+        } else if (toolName === 'verify_sod_approvals') {
+          protocol = 'Rovo Action · GET';
+          const sod = verifySeparationOfDuties(issue);
+          summaryHtml = sod.compliant
+            ? `Separation of Duties <strong>PASSED</strong> for <strong>${escapeXml(evaluation.issueKey)}</strong>. Independent approver <code class="inline">${escapeXml(sod.actors.approver)}</code> has zero role overlap with reporter, assignee, or deployer.`
+            : `Separation of Duties <strong>BLOCKED</strong> on <strong>${escapeXml(evaluation.issueKey)}</strong> (${sod.violations.length} violation(s)): ${escapeXml(sod.violations.map((v) => v.code).join(', '))}.`;
+          payload = {
+            action: 'verify-sod-approvals',
+            input: { issueKey: evaluation.issueKey },
+            output: {
+              issueKey: evaluation.issueKey,
+              controlId: 'SOD_01',
+              ...sod,
+            },
+          };
+        } else if (toolName === 'draft_audit_pack') {
+          protocol = 'Rovo Action · CREATE';
+          summaryHtml = `Drafted Confluence Audit Evidence Pack <strong>"${escapeXml(pack.title)}"</strong> for space <code class="inline">${escapeXml(pack.spaceKey)}</code>. Tamper-evident SHA-256 digest: <code class="inline">${escapeXml(pack.digest.slice(0, 16))}...</code>`;
+          payload = {
+            action: 'draft-audit-pack',
+            input: { issueKey: evaluation.issueKey, spaceKey: pack.spaceKey, publish: false },
+            output: {
+              title: pack.title,
+              spaceKey: pack.spaceKey,
+              algorithm: pack.algorithm,
+              schemaVersion: pack.schemaVersion,
+              digest: pack.digest,
+              generatedAt: pack.generatedAt,
+              storageXhtmlBytes: pack.storageXhtml.length,
+              storageXhtmlPreview: pack.storageXhtml.slice(0, 320) + '...',
+            },
+          };
+        } else if (toolName === 'get_compliance_score') {
+          protocol = 'MCP JSON-RPC 2.0';
+          summaryHtml = `MCP gate check for <strong>${escapeXml(evaluation.issueKey)}</strong> returned <strong>${evaluation.passed ? 'ALLOW' : 'BLOCK'}</strong> (${evaluation.grade}, ${evaluation.score}/100). Ideal for CI/CD deployment gates and IDE assistants.`;
+          payload = {
+            jsonrpc: '2.0',
+            id: 1,
+            method: 'tools/call',
+            params: {
+              name: 'get_compliance_score',
+              arguments: { issueKey: evaluation.issueKey, frameworks: evaluation.frameworks },
+            },
+            result: {
+              content: [
+                {
+                  type: 'text',
+                  text: JSON.stringify({
+                    issueKey: evaluation.issueKey,
+                    score: evaluation.score,
+                    maxScore: evaluation.maxScore,
+                    grade: evaluation.grade,
+                    passed: evaluation.passed,
+                    criticalFindingsCount: evaluation.criticalFindingsCount,
+                    findings: evaluation.findings,
+                  }),
+                },
+              ],
+              isError: false,
+            },
+          };
+        } else if (toolName === 'generate_evidence_digest') {
+          protocol = 'MCP JSON-RPC 2.0';
+          summaryHtml = `Computed deterministic canonical JSON snapshot and real Web Crypto <strong>SHA-256</strong> digest for <strong>${escapeXml(pack.issueKey)}</strong>: <code class="inline">${escapeXml(pack.digest)}</code>`;
+          payload = {
+            jsonrpc: '2.0',
+            id: 2,
+            method: 'tools/call',
+            params: {
+              name: 'generate_evidence_digest',
+              arguments: { issueKey: pack.issueKey },
+            },
+            result: {
+              structuredContent: {
+                issueKey: pack.issueKey,
+                schemaVersion: pack.schemaVersion,
+                algorithm: pack.algorithm,
+                generatedAt: pack.generatedAt,
+                digest: pack.digest,
+                canonicalJsonBytes: pack.canonicalJson.length,
+              },
+              isError: false,
+            },
+          };
+        } else if (toolName === 'list_non_compliant_issues') {
+          protocol = 'MCP JSON-RPC 2.0';
+          const allEvals = Object.values(PRESETS).map((p) => {
+            const normalized = {
+              key: p.key,
+              issueType: p.issueType,
+              severity: p.severity,
+              summary: p.summary,
+              reporter: p.reporter,
+              assignee: p.assignee,
+              approver: p.approver,
+              deployer: p.deployer,
+              linkedPullRequests: p.prUrl ? [p.prUrl] : [],
+              confluencePages: p.rcaUrl ? [p.rcaUrl] : [],
+              remoteLinks: [p.prUrl, p.rcaUrl].filter(Boolean),
+              elapsedHours: p.elapsedHours,
+              environment: p.environment,
+              riskLevel: p.riskLevel,
+              rollbackPlan: p.rollbackPlan,
+              rootCause: p.rootCause,
+              affectedSystems: p.affectedSystems ? p.affectedSystems.split(',').map((s) => s.trim()) : [],
+            };
+            return evaluateCompliance(normalized, { frameworks: state.frameworks });
+          });
+          const nonCompliant = allEvals
+            .filter((e) => e.grade !== 'PASS')
+            .map((e) => ({
+              issueKey: e.issueKey,
+              severity: e.severity,
+              score: e.score,
+              grade: e.grade,
+              criticalFindingsCount: e.criticalFindingsCount,
+              topFinding: e.findings[0] ? e.findings[0].code : null,
+            }));
+
+          summaryHtml = `Scanned <strong>${allEvals.length}</strong> workspace issues across <strong>${escapeXml(state.frameworks.join(', '))}</strong>: found <strong>${nonCompliant.length}</strong> non-compliant issue(s) requiring remediation.`;
+          payload = {
+            jsonrpc: '2.0',
+            id: 3,
+            method: 'tools/call',
+            params: {
+              name: 'list_non_compliant_issues',
+              arguments: { jql: 'project in (INC, CHG, SEC) ORDER BY priority DESC', frameworks: state.frameworks },
+            },
+            result: {
+              structuredContent: {
+                scannedCount: allEvals.length,
+                nonCompliantCount: nonCompliant.length,
+                issues: nonCompliant,
+              },
+              isError: false,
+            },
+          };
+        }
+
+        el('rovo-protocol-badge').textContent = protocol;
+        el('rovo-reply-text').innerHTML = summaryHtml;
+        el('console-label').textContent = `${toolName} — Live Response`;
+        el('playground-json').textContent = JSON.stringify(payload, null, 2);
+      }
+
+      async function recomputeAll() {
+        const issue = readFormAsIssue();
+        const evaluation = evaluateCompliance(issue, { frameworks: state.frameworks });
+        state.lastEvaluation = evaluation;
+        renderJiraPanel(evaluation);
+
+        const pack = await generateEvidencePack(evaluation, { spaceKey: el('f-space').value });
+        state.lastPack = pack;
+        renderEvidencePack(pack);
+        await renderPlayground(state.activeTool);
+      }
+
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.tab === tabName);
+        });
+        document.querySelectorAll('.tab-panel').forEach((panel) => {
+          panel.classList.toggle('active', panel.id === `tab-${tabName}`);
+        });
+      }
+
+      function switchEvidenceView(viewName) {
+        state.activeEvidenceView = viewName;
+        document.querySelectorAll('.seg-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.evview === viewName);
+        });
+        el('ev-view-preview').style.display = viewName === 'preview' ? 'block' : 'none';
+        el('ev-view-xhtml').style.display = viewName === 'xhtml' ? 'block' : 'none';
+        el('ev-view-json').style.display = viewName === 'json' ? 'block' : 'none';
+      }
+
+      // Event Listeners
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => loadPreset(btn.dataset.preset));
+      });
+
+      document.querySelectorAll('.fw-toggle').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const fw = btn.dataset.fw;
+          if (state.frameworks.includes(fw)) {
+            if (state.frameworks.length === 1) {
+              showToast('At least one compliance framework must remain active.');
+              return;
+            }
+            state.frameworks = state.frameworks.filter((x) => x !== fw);
+            btn.classList.remove('active');
+          } else {
+            state.frameworks = [...state.frameworks, fw];
+            btn.classList.add('active');
+          }
+          recomputeAll();
+        });
+      });
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.querySelectorAll('.seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchEvidenceView(btn.dataset.evview));
+      });
+
+      document.querySelectorAll('.tool-btn').forEach((btn) => {
+        btn.addEventListener('click', () => renderPlayground(btn.dataset.tool));
+      });
+
+      const inputIds = [
+        'f-key', 'f-severity', 'f-type', 'f-elapsed', 'f-summary',
+        'f-reporter', 'f-assignee', 'f-approver', 'f-deployer',
+        'f-pr', 'f-rca', 'f-env', 'f-risk', 'f-rollback', 'f-rootcause', 'f-systems', 'f-space',
+      ];
+      inputIds.forEach((id) => {
+        const node = el(id);
+        node.addEventListener('input', () => {
+          document.querySelectorAll('.preset-btn').forEach((b) => b.classList.remove('active'));
+          recomputeAll();
+        });
+        node.addEventListener('change', () => recomputeAll());
+      });
+
+      el('btn-gen-pack-cta').addEventListener('click', async () => {
+        await recomputeAll();
+        switchTab('evidence');
+        showToast('Confluence Audit Evidence Pack & SHA-256 digest generated');
+      });
+
+      el('btn-regen-pack').addEventListener('click', async () => {
+        await recomputeAll();
+        showToast('Evidence Pack refreshed with new UTC timestamp & SHA-256 digest');
+      });
+
+      el('btn-copy-digest').addEventListener('click', () => {
+        if (state.lastPack) copyText(state.lastPack.digest, 'SHA-256 digest');
+      });
+
+      el('btn-verify-digest').addEventListener('click', async () => {
+        if (!state.lastPack) return;
+        const recomputed = await computeSha256Digest(state.lastPack.canonicalJson);
+        const banner = el('verify-banner');
+        if (recomputed === state.lastPack.digest) {
+          banner.className = 'verify-banner show ok';
+          banner.textContent = `Integrity Verified: SHA-256(${state.lastPack.canonicalJson.length} canonical bytes) === ${recomputed}`;
+        } else {
+          banner.className = 'verify-banner show bad';
+          banner.textContent = 'Integrity Mismatch: Canonical snapshot digest does not match.';
+        }
+      });
+
+      el('btn-copy-ev-code').addEventListener('click', () => {
+        if (!state.lastPack) return;
+        if (state.activeEvidenceView === 'json') {
+          copyText(state.lastPack.canonicalJson, 'Canonical JSON');
+        } else {
+          copyText(state.lastPack.storageXhtml, 'Confluence Storage XHTML');
+        }
+      });
+
+      el('btn-copy-playground').addEventListener('click', () => {
+        copyText(el('playground-json').textContent, 'JSON response');
+      });
+
+      // Boot with INC-309 preset
+      loadPreset('INC-309');
+    })();
+  </script>
+</body>
+</html>
