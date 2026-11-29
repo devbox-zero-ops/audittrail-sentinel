@@ -1,0 +1,143 @@
+modules:
+  jira:issuePanel:
+    - key: audittrail-issue-panel
+      resource: main
+      resolver:
+        function: panel-resolver
+      render: native
+      title: AuditTrail Sentinel
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+
+  confluence:macro:
+    - key: audittrail-compliance-macro
+      resource: main
+      resolver:
+        function: panel-resolver
+      render: native
+      title: AuditTrail Compliance Evidence
+      description: Embeds live compliance readiness score and tamper-evident SHA-256 audit summary for a Jira issue.
+
+  rovo:agent:
+    - key: audit-compliance-agent
+      name: AuditTrail Compliance Copilot
+      description: >-
+        Audits Jira incidents and change requests against SOC-2, ISO-27001, and HIPAA controls,
+        verifies Separation of Duties (SoD) approvals, and drafts tamper-evident Confluence Audit Evidence Packs.
+      prompt: >-
+        You are AuditTrail Sentinel, a regulated compliance and incident audit specialist for Jira and Confluence.
+        Your job is to help engineering, SRE, and compliance teams verify that every production incident and change
+        request satisfies SOC-2 (CC6.1, CC7.2, CC8.1), ISO-27001 (A.8.32, A.5.24, A.5.28), and HIPAA
+        (164.312(b), 164.308(a)(6)) controls.
+        Always inspect live issue data via the available actions before reporting compliance status.
+        Highlight Separation of Duties violations immediately as CRITICAL blockers, list concrete remediation steps,
+        and offer to generate a SHA-256 signed Confluence Audit Evidence Pack when requested.
+      conversationStarters:
+        - Audit compliance readiness for issue SEC-101
+        - Verify Separation of Duties approvals on CHG-204
+        - Draft a Confluence Audit Evidence Pack for INC-309
+      actions:
+        - scan-issue-compliance
+        - draft-audit-pack
+        - verify-sod-approvals
+
+  action:
+    - key: scan-issue-compliance
+      name: Scan Issue Compliance
+      function: scan-issue-compliance-fn
+      actionVerb: GET
+      description: >-
+        Evaluates a Jira issue against SOC-2, ISO-27001, and HIPAA controls and returns a 0-100 compliance score,
+        grade (PASS/WARN/FAIL), detailed findings, and a remediation checklist.
+      inputs:
+        issueKey:
+          title: Jira Issue Key
+          type: string
+          required: true
+          description: The Jira issue key to audit (e.g., INC-101 or CHG-42).
+        frameworks:
+          title: Compliance Frameworks
+          type: string
+          required: false
+          description: Optional comma-separated frameworks (SOC-2, ISO-27001, HIPAA). Defaults to all.
+
+    - key: draft-audit-pack
+      name: Draft Audit Evidence Pack
+      function: draft-audit-pack-fn
+      actionVerb: CREATE
+      description: >-
+        Generates a structured Confluence Storage Format Audit Evidence Pack with a deterministic SHA-256
+        tamper-evident digest and optionally publishes it to the specified Confluence space.
+      inputs:
+        issueKey:
+          title: Jira Issue Key
+          type: string
+          required: true
+          description: The Jira issue key for which to generate the audit evidence pack.
+        spaceKey:
+          title: Confluence Space Key
+          type: string
+          required: false
+          description: Target Confluence space key (e.g., COMP or SEC). Defaults to COMP.
+        publish:
+          title: Publish to Confluence
+          type: boolean
+          required: false
+          description: When true, creates or updates the Confluence page via Confluence REST API.
+
+    - key: verify-sod-approvals
+      name: Verify Separation of Duties Approvals
+      function: verify-sod-approvals-fn
+      actionVerb: GET
+      description: >-
+        Verifies Separation of Duties (SoD) on a Jira issue by confirming that reporter, implementer/assignee,
+        deployer, and approver roles do not overlap and that an independent approver is recorded.
+      inputs:
+        issueKey:
+          title: Jira Issue Key
+          type: string
+          required: true
+          description: The Jira issue key to check for Separation of Duties compliance.
+
+  rovo:mcp:
+    - key: audittrail-mcp-server
+      name: AuditTrail Sentinel MCP
+      description: >-
+        Exposes compliance gate verification tools (get_compliance_score, list_non_compliant_issues,
+        generate_evidence_digest) for external IDE and CI/CD agents.
+      function: mcp-tool-handler
+      tools:
+        - name: get_compliance_score
+          description: Compute the 0-100 SOC-2/ISO-27001/HIPAA compliance score and findings for a Jira issue.
+        - name: list_non_compliant_issues
+          description: Query a Jira project or JQL scope and list issues failing compliance gates (WARN/FAIL).
+        - name: generate_evidence_digest
+          description: Generate a canonical JSON snapshot and cryptographic SHA-256 tamper-evident digest for an issue.
+
+  function:
+    - key: panel-resolver
+      handler: index.handler
+    - key: scan-issue-compliance-fn
+      handler: index.scanIssueComplianceAction
+    - key: draft-audit-pack-fn
+      handler: index.draftAuditPackAction
+    - key: verify-sod-approvals-fn
+      handler: index.verifySodApprovalsAction
+    - key: mcp-tool-handler
+      handler: index.mcpToolHandler
+
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:confluence-content.all
+    - write:confluence-content
+    - storage:app
+
+app:
+  runtime:
+    name: nodejs20.x
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000

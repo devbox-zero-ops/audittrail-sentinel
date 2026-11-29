@@ -1,0 +1,33 @@
+{
+  "name": "audittrail-sentinel",
+  "version": "1.0.0",
+  "description": "Regulated compliance & incident evidence copilot for Jira and Confluence (SOC-2, ISO-27001, HIPAA) built on Atlassian Forge, Rovo Agents, and Atlassian MCP.",
+  "license": "MIT",
+  "type": "module",
+  "main": "src/index.mjs",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@forge/api": "^6.0.0",
+    "@forge/bridge": "^4.3.0",
+    "@forge/react": "^11.0.0",
+    "@forge/resolver": "^1.6.11",
+    "react": "^18.3.1"
+  },
+  "keywords": [
+    "atlassian-forge",
+    "jira",
+    "confluence",
+    "rovo",
+    "mcp",
+    "compliance",
+    "soc2",
+    "iso27001",
+    "hipaa",
+    "audit-trail"
+  ]
+}
