@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AuditTrail Sentinel — Interactive Compliance Sandbox</title>
+  <title>AuditTrail Sentinel 鈥?Interactive Compliance Sandbox</title>
   <style>
     :root {
       --bg-canvas: #F4F5F7;
@@ -1050,10 +1050,10 @@
           <button type="button" class="fw-toggle active" data-fw="HIPAA">HIPAA</button>
         </div>
         <a class="gh-link" href="https://github.com/devbox-zero-ops/audittrail-sentinel/releases/download/v1.0.0/audittrail-sentinel-demo.mp4" target="_blank" rel="noopener noreferrer">
-          ▶ 96s Demo
+          鈻?96s Demo
         </a>
         <a class="gh-link" href="https://gumroadchen.gumroad.com/l/detwmz" target="_blank" rel="noopener noreferrer" style="background:#0052CC;color:#fff;border-color:#0052CC;font-weight:600;">
-          Get Starter Kit ($39)
+          Get Starter Kit ($9.99)
         </a>
         <a class="gh-link" href="https://github.com/devbox-zero-ops/audittrail-sentinel" target="_blank" rel="noopener noreferrer">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -1070,7 +1070,7 @@
     <section class="presets-bar" aria-label="Preset scenarios">
       <div class="presets-header">
         <span class="section-eyebrow">One-Click Audit Scenarios</span>
-        <span class="field-hint">Select a preset or edit any field below — scoring, SoD checks, and SHA-256 digests recompute live in-browser.</span>
+        <span class="field-hint">Select a preset or edit any field below 鈥?scoring, SoD checks, and SHA-256 digests recompute live in-browser.</span>
       </div>
       <div class="presets-grid">
         <button type="button" class="preset-btn active" data-preset="INC-309">
@@ -1078,7 +1078,7 @@
             <span class="preset-key">INC-309</span>
             <span class="lozenge lozenge-fail">FAIL</span>
           </div>
-          <div class="preset-title">Critical HIPAA Breach — SoD Violation</div>
+          <div class="preset-title">Critical HIPAA Breach 鈥?SoD Violation</div>
           <div class="preset-desc">Self-approval by reporter/assignee, 4h SLA exceeded, missing Confluence RCA.</div>
         </button>
 
@@ -1087,7 +1087,7 @@
             <span class="preset-key">CHG-204</span>
             <span class="lozenge lozenge-pass">PASS</span>
           </div>
-          <div class="preset-title">FinTech Prod Deploy — Compliant</div>
+          <div class="preset-title">FinTech Prod Deploy 鈥?Compliant</div>
           <div class="preset-desc">Strict 4-actor SoD separation, PR &amp; Confluence RCA linked, within SLA.</div>
         </button>
 
@@ -2126,7 +2126,7 @@
 
         return [
           `<ac:structured-macro ac:name="info"><ac:rich-text-body>`,
-          `<p><strong>AuditTrail Sentinel Compliance Record</strong> — Issue <code>${escapeXml(snapshot.issueKey)}</code> (${escapeXml(snapshot.issueType)} / ${escapeXml(snapshot.severity)})</p>`,
+          `<p><strong>AuditTrail Sentinel Compliance Record</strong> 鈥?Issue <code>${escapeXml(snapshot.issueKey)}</code> (${escapeXml(snapshot.issueType)} / ${escapeXml(snapshot.severity)})</p>`,
           `<p>Compliance Score: <strong>${escapeXml(snapshot.score)} / ${escapeXml(snapshot.maxScore)}</strong> `,
           `<ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">${gradeColor}</ac:parameter><ac:parameter ac:name="title">${escapeXml(snapshot.grade)}</ac:parameter></ac:structured-macro></p>`,
           `<p>Frameworks Evaluated: ${escapeXml(frameworksText)} | Generated (UTC): <code>${escapeXml(snapshot.generatedAt)}</code></p>`,
@@ -2157,7 +2157,7 @@
         const storageXhtml = renderConfluenceStorageXhtml(snapshot, digest);
         const title =
           options.title ||
-          `Audit Evidence Pack — ${snapshot.issueKey} (${snapshot.grade} ${snapshot.score}/${snapshot.maxScore})`;
+          `Audit Evidence Pack 鈥?${snapshot.issueKey} (${snapshot.grade} ${snapshot.score}/${snapshot.maxScore})`;
 
         return {
           title,
@@ -2190,7 +2190,7 @@
           rcaUrl: '',
           elapsedHours: 5.5,
           environment: 'prod-us-east-1',
-          riskLevel: 'Critical — PHI exposure',
+          riskLevel: 'Critical 鈥?PHI exposure',
           rollbackPlan: 'Disable batch cron & rotate S3 bucket policy',
           rootCause: '',
           affectedSystems: 'billing-exporter, phi-storage',
@@ -2208,7 +2208,7 @@
           rcaUrl: 'https://acme.atlassian.net/wiki/spaces/COMP/pages/99204/CHG-204-Change-Record',
           elapsedHours: 6.2,
           environment: 'prod-eu-west-1',
-          riskLevel: 'High — Payment ingress',
+          riskLevel: 'High 鈥?Payment ingress',
           rollbackPlan: 'Helm rollback to revision 48 with zero-downtime drain',
           rootCause: 'Scheduled PCI-DSS / SOC-2 cipher hardening',
           affectedSystems: 'payment-gateway, api-ingress',
@@ -2226,7 +2226,7 @@
           rcaUrl: '',
           elapsedHours: 18,
           environment: 'prod-us-west-2',
-          riskLevel: 'Medium — Auth latency',
+          riskLevel: 'Medium 鈥?Auth latency',
           rollbackPlan: 'Revert JWKS cache TTL configmap',
           rootCause: 'Stale JWKS key rotation window during regional failover',
           affectedSystems: 'auth-service',
@@ -2533,7 +2533,7 @@ SHA-256 Digest: ${escapeXml(pack.digest)}</pre>
         let payload = null;
 
         if (toolName === 'scan_issue_compliance') {
-          protocol = 'Rovo Action · GET';
+          protocol = 'Rovo Action 路 GET';
           summaryHtml = `Evaluated <strong>${escapeXml(evaluation.issueKey)}</strong> (${escapeXml(evaluation.severity)}) against <strong>${escapeXml(evaluation.frameworks.join(', '))}</strong>: scored <strong>${evaluation.score}/100</strong> (<span class="lozenge ${lozengeClass(evaluation.grade)}">${evaluation.grade}</span>) with <strong>${evaluation.findings.length}</strong> finding(s) and <strong>${evaluation.criticalFindingsCount}</strong> CRITICAL blocker(s).`;
           payload = {
             action: 'scan-issue-compliance',
@@ -2541,7 +2541,7 @@ SHA-256 Digest: ${escapeXml(pack.digest)}</pre>
             output: evaluation,
           };
         } else if (toolName === 'verify_sod_approvals') {
-          protocol = 'Rovo Action · GET';
+          protocol = 'Rovo Action 路 GET';
           const sod = verifySeparationOfDuties(issue);
           summaryHtml = sod.compliant
             ? `Separation of Duties <strong>PASSED</strong> for <strong>${escapeXml(evaluation.issueKey)}</strong>. Independent approver <code class="inline">${escapeXml(sod.actors.approver)}</code> has zero role overlap with reporter, assignee, or deployer.`
@@ -2556,7 +2556,7 @@ SHA-256 Digest: ${escapeXml(pack.digest)}</pre>
             },
           };
         } else if (toolName === 'draft_audit_pack') {
-          protocol = 'Rovo Action · CREATE';
+          protocol = 'Rovo Action 路 CREATE';
           summaryHtml = `Drafted Confluence Audit Evidence Pack <strong>"${escapeXml(pack.title)}"</strong> for space <code class="inline">${escapeXml(pack.spaceKey)}</code>. Tamper-evident SHA-256 digest: <code class="inline">${escapeXml(pack.digest.slice(0, 16))}...</code>`;
           payload = {
             action: 'draft-audit-pack',
@@ -2681,7 +2681,7 @@ SHA-256 Digest: ${escapeXml(pack.digest)}</pre>
 
         el('rovo-protocol-badge').textContent = protocol;
         el('rovo-reply-text').innerHTML = summaryHtml;
-        el('console-label').textContent = `${toolName} — Live Response`;
+        el('console-label').textContent = `${toolName} 鈥?Live Response`;
         el('playground-json').textContent = JSON.stringify(payload, null, 2);
       }
 
