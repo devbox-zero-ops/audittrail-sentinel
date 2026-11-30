@@ -6,6 +6,8 @@
 **Regulated Compliance & Incident Evidence Copilot for Jira and Confluence**
 
 - **Live Interactive Browser Sandbox (No Login Required):** https://devbox-zero-ops.github.io/audittrail-sentinel/
+- **96s 720p Narrated Demo Video:** [`audittrail-sentinel-demo.mp4`](https://github.com/devbox-zero-ops/audittrail-sentinel/releases/download/v1.0.0/audittrail-sentinel-demo.mp4)
+- **Pre-Packaged Enterprise Starter Kit ($39 on Gumroad):** https://gumroadchen.gumroad.com/l/detwmz
 - **Latest Release:** [`v1.0.0`](https://github.com/devbox-zero-ops/audittrail-sentinel/releases/tag/v1.0.0)
 
 AuditTrail Sentinel is a serverless Atlassian Forge application designed for FinTech, HealthTech, and other regulated engineering teams operating under **SOC-2**, **ISO-27001**, and **HIPAA**. It computes real-time compliance readiness scores directly on Jira issues, enforces Separation of Duties (SoD), generates tamper-evident **SHA-256** Confluence Audit Evidence Packs, and exposes compliance gates to both **Rovo Agents** and external IDE/CI-CD workflows via **Atlassian MCP**.
